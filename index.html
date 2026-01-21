@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>حساب معدل الثانوية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  *{box-sizing:border-box}
+  body{
+    font-family: system-ui, Tahoma, Arial;
+    direction: rtl;
+    background:#f2f2f2;
+    margin:0; padding:24px;
+  }
+  .wrap{max-width:900px;margin:auto}
+  .header{
+    background:#111; color:#fff; border-radius:14px;
+    padding:24px; margin-bottom:20px;
+  }
+  .header h1{margin:0 0 8px 0; font-size:26px}
+  .header .score{
+    font-size:44px; font-weight:700; letter-spacing:1px;
+  }
+  .grid{
+    display:grid; gap:16px;
+    grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+  }
+  .card{
+    background:#fff; border-radius:14px; padding:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+  }
+  .card h3{margin:0 0 10px 0}
+  .weight{font-size:13px; color:#666; margin-bottom:14px}
+  .field{margin-bottom:12px}
+  .field label{font-size:13px; color:#555}
+  .num{
+    width:100%; border:none; outline:none;
+    border-bottom:2px solid #ddd;
+    padding:10px 2px; font-size:22px;
+  }
+  .num:focus{border-bottom-color:#111}
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .note{
+    margin-top:14px; font-size:14px; color:#333;
+    background:#fafafa; border-radius:10px; padding:12px
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- لوحة المعدل -->
+  <div class="header">
+    <h1>معدل الثانوية</h1>
+    <div class="score" id="total">—</div>
+    <div style="opacity:.8">الحساب يتم تلقائيًا</div>
+  </div>
+
+  <!-- البطاقات -->
+  <div class="grid">
+    <div class="card">
+      <h3>أولى ثانوي</h3>
+      <div class="weight">تأثير 20%</div>
+      <div class="field">
+        <label>الدرجة</label>
+        <input class="num" type="number" id="first" min="0" max="100">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>ثاني ثانوي</h3>
+      <div class="weight">تأثير 40%</div>
+      <div class="field">
+        <label>الدرجة</label>
+        <input class="num" type="number" id="second" min="0" max="100">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>ثالث ثانوي</h3>
+      <div class="weight">تأثير 40% (مقسمة)</div>
+      <div class="split">
+        <div class="field">
+          <label>الترم الأول (50%)</label>
+          <input class="num" type="number" id="t1" min="0" max="100">
+        </div>
+        <div class="field">
+          <label>الترم الثاني (50%)</label>
+          <input class="num" type="number" id="t2" min="0" max="100">
+        </div>
+      </div>
+      <div class="note" id="hint">أدخل أي درجة، والباقي يتحدث تلقائيًا.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const inputs = document.querySelectorAll('input');
+  const totalEl = document.getElementById('total');
+  const hint = document.getElementById('hint');
+
+  function calc(){
+    const first = +document.getElementById('first').value || 0;
+    const second = +document.getElementById('second').value || 0;
+    const t1 = +document.getElementById('t1').value || 0;
+    const t2 = +document.getElementById('t2').value || 0;
+
+    const third = (t1*0.5) + (t2*0.5);
+    const total = (first*0.20) + (second*0.40) + (third*0.40);
+
+    totalEl.textContent = total ? total.toFixed(2) : '—';
+
+    // ملاحظة ذكية بسيطة
+    const impact = {
+      'أولى ثانوي': first*0.20,
+      'ثاني ثانوي': second*0.40,
+      'ثالث ثانوي': third*0.40
+    };
+    const max = Object.entries(impact).sort((a,b)=>b[1]-a[1])[0][0];
+    hint.textContent = total
+      ? أكثر سنة مؤثرة حاليًا: ${max}
+      : 'أدخل الدرجات لعرض التحليل.';
+  }
+
+  inputs.forEach(i=>i.addEventListener('input', calc));
+</script>
+
+</body>
+</html>
